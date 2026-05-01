@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Cart — CS321 HCI Project</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-dark:  #1a6b3a;
+      --green-mid:   #2d9458;
+      --green-light: #4ebe7e;
+      --green-pale:  #e8f7ef;
+      --blue-dark:   #1a4270;
+      --blue-mid:    #2563a8;
+      --blue-light:  #5b9bd5;
+      --blue-pale:   #e8f0f9;
+      --gray-900:    #111827;
+      --gray-700:    #374151;
+      --gray-500:    #6b7280;
+      --gray-200:    #e5e7eb;
+      --gray-100:    #f3f4f6;
+      --white:       #ffffff;
+      --radius:      16px;
+      --shadow:      0 4px 24px rgba(0,0,0,0.08);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      color: var(--gray-900);
+      background: var(--white);
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 40px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--green-dark);
+      text-decoration: none;
+    }
+
+    .nav-logo svg { flex-shrink: 0; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--gray-700);
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 8px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .nav-links a:hover {
+      background: var(--green-pale);
+      color: var(--green-dark);
+    }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding-top: 64px;
+      background: linear-gradient(160deg, var(--green-pale) 0%, var(--blue-pale) 60%, var(--white) 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #hero::before {
+      content: '';
+      position: absolute;
+      top: -120px; right: -120px;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(45,148,88,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 80px 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-pale);
+      color: var(--green-dark);
+      border: 1px solid rgba(45,148,88,0.25);
+      border-radius: 100px;
+      padding: 4px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .hero-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      line-height: 1.1;
+      color: var(--gray-900);
+      margin-bottom: 20px;
+    }
+
+    .hero-title span {
+      color: var(--green-mid);
+    }
+
+    .hero-desc {
+      font-size: 1.1rem;
+      color: var(--gray-700);
+      margin-bottom: 36px;
+      text-wrap: pretty;
+    }
+
+    .hero-ctas {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--green-mid);
+      color: var(--white);
+      border: none;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn-primary:hover { background: var(--green-dark); transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--blue-mid);
+      border: 2px solid var(--blue-light);
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn-secondary:hover { background: var(--blue-pale); transform: translateY(-1px); }
+
+    .hero-meta {
+      margin-top: 40px;
+      padding-top: 28px;
+      border-top: 1px solid var(--gray-200);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hero-meta p { font-size: 0.85rem; color: var(--gray-500); }
+    .hero-meta strong { color: var(--gray-700); }
+
+    /* Cart illustration */
+    .hero-visual {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .cart-mockup {
+      width: 100%;
+      max-width: 440px;
+      background: var(--white);
+      border-radius: 24px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.12);
+      overflow: hidden;
+      border: 1px solid var(--gray-200);
+    }
+
+    .cart-mockup-header {
+      background: var(--green-dark);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cart-mockup-header span {
+      color: rgba(255,255,255,0.7);
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .cart-mockup-header strong {
+      color: var(--white);
+      font-size: 0.9rem;
+    }
+
+    .cart-screen {
+      padding: 0;
+      background: #f0f4f0;
+    }
+
+    .map-area {
+      height: 200px;
+      background: #dde8dd;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* Store aisles */
+    .aisle {
+      position: absolute;
+      background: rgba(255,255,255,0.7);
+      border-radius: 4px;
+    }
+
+    .route-line {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+    }
+
+    .you-dot {
+      position: absolute;
+      width: 16px; height: 16px;
+      background: var(--blue-mid);
+      border: 3px solid white;
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px rgba(37,99,168,0.25);
+      top: 140px; left: 60px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 0 4px rgba(37,99,168,0.25); }
+      50%      { box-shadow: 0 0 0 8px rgba(37,99,168,0.1); }
+    }
+
+    .dest-dot {
+      position: absolute;
+      width: 14px; height: 14px;
+      background: var(--green-mid);
+      border: 3px solid white;
+      border-radius: 50%;
+      top: 40px; left: 200px;
+    }
+
+    .map-label {
+      position: absolute;
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--gray-700);
+      background: white;
+      border-radius: 4px;
+      padding: 2px 5px;
+    }
+
+    .shopping-list {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .list-header h4 { font-size: 0.85rem; font-weight: 700; color: var(--gray-900); }
+    .list-badge {
+      background: var(--green-light);
+      color: var(--white);
+      border-radius: 100px;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      background: var(--white);
+      border-radius: 8px;
+      font-size: 0.82rem;
+    }
+
+    .list-item.done { opacity: 0.5; }
+
+    .check-circle {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--gray-200);
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .check-circle.checked {
+      background: var(--green-mid);
+      border-color: var(--green-mid);
+    }
+
+    .aisle-tag {
+      margin-left: auto;
+      font-size: 0.72rem;
+      color: var(--blue-mid);
+      font-weight: 600;
+    }
+
+    /* ── SECTIONS COMMON ── */
+    section { padding: 96px 40px; }
+
+    .section-inner { max-width: 1200px; margin: 0 auto; }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-pale);
+      color: var(--green-dark);
+      border-radius: 100px;
+      padding: 4px 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      line-height: 1.15;
+      margin-bottom: 16px;
+      color: var(--gray-900);
+    }
+
+    .section-sub {
+      color: var(--gray-500);
+      font-size: 1.05rem;
+      max-width: 600px;
+      text-wrap: pretty;
+    }
+
+    /* ── ABOUT ── */
+    #about {
+      background: var(--white);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: start;
+      margin-top: 48px;
+    }
+
+    .about-text p {
+      color: var(--gray-700);
+      margin-bottom: 16px;
+      font-size: 1rem;
+      text-wrap: pretty;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .team-card {
+      background: var(--gray-100);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .team-avatar {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+      flex-shrink: 0;
+      color: white;
+    }
+
+    .team-card h4 { font-size: 0.9rem; font-weight: 700; }
+    .team-card p  { font-size: 0.78rem; color: var(--gray-500); margin-top: 2px; }
+
+    /* ── FEATURES ── */
+    #features {
+      background: var(--gray-100);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 48px;
+    }
+
+    .feature-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--gray-200);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+    }
+
+    .feature-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .feature-card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--gray-900);
+    }
+
+    .feature-card p {
+      font-size: 0.9rem;
+      color: var(--gray-500);
+      text-wrap: pretty;
+    }
+
+    /* ── VIDEO ── */
+    #demo {
+      background: var(--green-dark);
+      color: white;
+    }
+
+    #demo .section-label {
+      background: rgba(255,255,255,0.15);
+      color: white;
+    }
+
+    #demo .section-title { color: white; }
+    #demo .section-sub   { color: rgba(255,255,255,0.7); }
+
+    .video-container {
+      margin-top: 48px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.4);
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+    }
+
+    .video-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: rgba(0,0,0,0.6);
+      color: white;
+    }
+
+    .play-btn {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: var(--green-mid);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .play-btn:hover { transform: scale(1.08); background: var(--green-light); }
+
+    .video-container video,
+    .video-container iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .video-note {
+      margin-top: 20px;
+      text-align: center;
+      color: rgba(255,255,255,0.5);
+      font-size: 0.85rem;
+    }
+
+    /* ── DOCUMENTS ── */
+    #documents {
+      background: var(--white);
+    }
+
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 32px;
+      margin-top: 48px;
+    }
+
+    .doc-card {
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .doc-card-header {
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .doc-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .doc-card-header h3 { font-size: 1rem; font-weight: 700; }
+    .doc-card-header p  { font-size: 0.82rem; color: var(--gray-500); margin-top: 2px; }
+
+    .doc-card-header .doc-dl {
+      margin-left: auto;
+      color: var(--blue-mid);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: flex; align-items: center; gap: 4px;
+      white-space: nowrap;
+    }
+
+    .doc-card-header .doc-dl:hover { color: var(--blue-dark); }
+
+    .pdf-embed {
+      width: 100%;
+      height: 420px;
+      border: none;
+      display: block;
+      background: var(--gray-100);
+    }
+
+    .pdf-placeholder {
+      height: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: var(--gray-100);
+      color: var(--gray-500);
+      font-size: 0.9rem;
+    }
+
+    .pdf-placeholder svg { opacity: 0.3; }
+
+    .upload-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffc107;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--gray-900);
+      color: rgba(255,255,255,0.6);
+      padding: 40px;
+      text-align: center;
+    }
+
+    footer strong { color: white; }
+    footer p { font-size: 0.88rem; line-height: 1.8; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .hero-inner   { grid-template-columns: 1fr; }
+      .hero-visual  { order: -1; }
+      .about-grid   { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: 1fr; }
+      .docs-grid    { grid-template-columns: 1fr; }
+      .team-grid    { grid-template-columns: 1fr; }
+      nav { padding: 0 20px; }
+      section { padding: 64px 20px; }
+    }
+
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .hero-inner { padding: 40px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVIGATION ── -->
+<nav>
+  <a href="#hero" class="nav-logo">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+      <rect width="32" height="32" rx="8" fill="#2d9458"/>
+      <path d="M7 10h2l3 9h8l3-9h2" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="13" cy="22" r="1.5" fill="white"/>
+      <circle cx="19" cy="22" r="1.5" fill="white"/>
+      <rect x="14" y="6" width="8" height="6" rx="2" fill="rgba(255,255,255,0.3)" stroke="white" stroke-width="1.2"/>
+      <line x1="18" y1="6" x2="18" y2="12" stroke="white" stroke-width="1"/>
+      <line x1="14" y1="9" x2="22" y2="9" stroke="white" stroke-width="1"/>
+    </svg>
+    Smart Cart
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#demo">Demo</a></li>
+    <li><a href="#documents">Documents</a></li>
+  </ul>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-tag">
+        <svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#2d9458"/></svg>
+        CS321 · HCI Project · Spring 2026
+      </div>
+      <h1 class="hero-title">
+        Navigate your groceries with <span>Smart Cart</span>
+      </h1>
+      <p class="hero-desc">
+        A tablet-equipped shopping cart that maps your route through the store, organizes your list by aisle, and makes grocery shopping faster and less frustrating.
+      </p>
+      <div class="hero-ctas">
+        <a href="#demo" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="white" stroke-width="1.5"/><path d="M6.5 5.5l4 2.5-4 2.5V5.5z" fill="white"/></svg>
+          Watch Demo
+        </a>
+        <a href="#documents" class="btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="3" y="2" width="10" height="12" rx="2" stroke="#2563a8" stroke-width="1.5"/><line x1="6" y1="6" x2="10" y2="6" stroke="#2563a8" stroke-width="1.2"/><line x1="6" y1="9" x2="10" y2="9" stroke="#2563a8" stroke-width="1.2"/></svg>
+          View Reports
+        </a>
+      </div>
+      <div class="hero-meta">
+        <p><strong>Course:</strong> CS 321 Human Computer Interaction</p>
+        <p><strong>Instructor:</strong> Eren Gultepe &nbsp;·&nbsp; Spring 2026</p>
+        <p><strong>Team:</strong> Anthony Ellison · Bryan Simpson · Cole Gruenke · Yankun Lin</p>
+      </div>
+    </div>
+
+    <!-- Tablet mockup -->
+    <div class="hero-visual">
+      <div class="cart-mockup">
+        <div class="cart-mockup-header">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M4 6h2l2 6h6l2-6h2" stroke="white" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+            <circle cx="9" cy="15" r="1" fill="white"/>
+            <circle cx="13" cy="15" r="1" fill="white"/>
+          </svg>
+          <div>
+            <span>Smart Cart · </span><strong>Store Navigation</strong>
+          </div>
+        </div>
+        <div class="cart-screen">
+          <!-- Map -->
+          <div class="map-area">
+            <div class="map-grid"></div>
+            <!-- Aisles -->
+            <div class="aisle" style="left:30px;top:20px;width:60px;height:120px;"></div>
+            <div class="aisle" style="left:110px;top:20px;width:60px;height:120px;"></div>
+            <div class="aisle" style="left:190px;top:20px;width:60px;height:120px;"></div>
+            <div class="aisle" style="left:270px;top:20px;width:60px;height:120px;"></div>
+            <div class="aisle" style="left:30px;top:160px;width:300px;height:24px;"></div>
+            <!-- Route -->
+            <svg class="route-line" viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg">
+              <polyline points="68,148 68,172 140,172 140,32 208,32" fill="none" stroke="#2563a8" stroke-width="2.5" stroke-dasharray="6 4" stroke-linecap="round" opacity="0.8"/>
+            </svg>
+            <!-- Labels -->
+            <div class="map-label" style="left:34px;top:72px;">Produce</div>
+            <div class="map-label" style="left:112px;top:72px;">Dairy</div>
+            <div class="map-label" style="left:188px;top:72px;">Bakery</div>
+            <div class="map-label" style="left:268px;top:72px;">Frozen</div>
+            <!-- Dots -->
+            <div class="you-dot"></div>
+            <div class="dest-dot"></div>
+            <!-- You label -->
+            <div class="map-label" style="left:76px;top:134px;background:#2563a8;color:white;">You</div>
+            <div class="map-label" style="left:208px;top:22px;background:#2d9458;color:white;">Next</div>
+          </div>
+          <!-- Shopping list -->
+          <div class="shopping-list">
+            <div class="list-header">
+              <h4>Shopping List</h4>
+              <span class="list-badge">4 left</span>
+            </div>
+            <div class="list-item done">
+              <div class="check-circle checked">
+                <svg width="10" height="10" viewBox="0 0 10 10"><polyline points="2,5 4,7 8,3" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </div>
+              <span>Apples</span>
+              <span class="aisle-tag">Produce</span>
+            </div>
+            <div class="list-item">
+              <div class="check-circle"></div>
+              <span>Sourdough Bread</span>
+              <span class="aisle-tag">Bakery</span>
+            </div>
+            <div class="list-item">
+              <div class="check-circle"></div>
+              <span>Whole Milk</span>
+              <span class="aisle-tag">Dairy</span>
+            </div>
+            <div class="list-item">
+              <div class="check-circle"></div>
+              <span>Frozen Pizza</span>
+              <span class="aisle-tag">Frozen</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ABOUT ── -->
+<section id="about">
+  <div class="section-inner">
+    <div class="section-label">About the Project</div>
+    <h2 class="section-title">What is Smart Cart?</h2>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>Smart Cart is a Human-Computer Interaction design project that reimagines the everyday grocery shopping experience. Our team identified a common frustration: shoppers waste time wandering aisles looking for items, managing disorganized lists, and backtracking through stores.</p>
+        <p>Our solution attaches a tablet to a standard shopping cart. The tablet runs a store-specific application that functions like Google Maps — but for the inside of a grocery store. As you shop, the app routes you efficiently through each aisle and automatically organizes your list based on your location.</p>
+        <p>The system also allows shoppers to input their list digitally, and the cart's software will group items by aisle and sort them in the most efficient order for navigation — reducing shopping time and cognitive load.</p>
+      </div>
+      <div>
+        <div class="section-label" style="margin-bottom:16px;">The Team</div>
+        <div class="team-grid">
+          <div class="team-card">
+            <div class="team-avatar" style="background: var(--green-mid);">AE</div>
+            <div>
+              <h4>Anthony Ellison</h4>
+              <p>Team Member</p>
+            </div>
+          </div>
+          <div class="team-card">
+            <div class="team-avatar" style="background: var(--blue-mid);">BS</div>
+            <div>
+              <h4>Bryan Simpson</h4>
+              <p>Team Member</p>
+            </div>
+          </div>
+          <div class="team-card">
+            <div class="team-avatar" style="background: var(--green-dark);">CG</div>
+            <div>
+              <h4>Cole Gruenke</h4>
+              <p>Team Member</p>
+            </div>
+          </div>
+          <div class="team-card">
+            <div class="team-avatar" style="background: var(--blue-dark);">YL</div>
+            <div>
+              <h4>Yankun Lin</h4>
+              <p>Team Member</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ── -->
+<section id="features">
+  <div class="section-inner">
+    <div class="section-label">Key Features</div>
+    <h2 class="section-title">Built to make shopping smarter</h2>
+    <p class="section-sub">Every feature was designed with real shopper frustrations in mind — mapped through user research and iterative prototyping.</p>
+    <div class="features-grid">
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--green-pale);">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="10" stroke="#2d9458" stroke-width="1.8"/>
+            <path d="M14 8v6l4 2" stroke="#2d9458" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="14" cy="14" r="2" fill="#2d9458"/>
+          </svg>
+        </div>
+        <h3>In-Store GPS Navigation</h3>
+        <p>Real-time routing through the store, just like Google Maps. The cart knows your location and guides you to each item on your list in the most efficient order.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--blue-pale);">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <rect x="4" y="4" width="20" height="20" rx="4" stroke="#2563a8" stroke-width="1.8"/>
+            <line x1="9" y1="10" x2="19" y2="10" stroke="#2563a8" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="9" y1="14" x2="15" y2="14" stroke="#2563a8" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="9" y1="18" x2="17" y2="18" stroke="#2563a8" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="21" cy="18" r="3" fill="#2563a8"/>
+            <polyline points="19.5,18 21,19.5 22.5,17" fill="none" stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>Smart List Organization</h3>
+        <p>Enter your shopping list and the system automatically groups items by aisle and sorts them in optimal shopping order — no more backtracking for forgotten items.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--green-pale);">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <rect x="6" y="4" width="16" height="20" rx="3" stroke="#2d9458" stroke-width="1.8"/>
+            <rect x="10" y="2" width="8" height="4" rx="2" fill="#2d9458"/>
+            <line x1="10" y1="12" x2="18" y2="12" stroke="#2d9458" stroke-width="1.3" stroke-linecap="round"/>
+            <line x1="10" y1="16" x2="18" y2="16" stroke="#2d9458" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>Tablet Interface</h3>
+        <p>A fully interactive touchscreen tablet mounted securely on the cart handle. Easy to read, weather-resistant, and designed for one-hand interaction while pushing a cart.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--blue-pale);">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <path d="M14 4C9 4 5 8 5 13c0 6 9 12 9 12s9-6 9-12c0-5-4-9-9-9z" stroke="#2563a8" stroke-width="1.8" fill="none"/>
+            <circle cx="14" cy="13" r="3" fill="#2563a8"/>
+          </svg>
+        </div>
+        <h3>Aisle-by-Aisle Routing</h3>
+        <p>The map updates in real time as you check off items, always showing the nearest unchecked item and the best path to reach it from your current position.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--green-pale);">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="10" r="4" stroke="#2d9458" stroke-width="1.8"/>
+            <path d="M6 24c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="#2d9458" stroke-width="1.8" stroke-linecap="round"/>
+            <polyline points="17,12 19,14 23,10" fill="none" stroke="#2d9458" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>User-Centered Design</h3>
+        <p>Designed through extensive user research — interviews, usability testing, and iterative prototyping — to ensure the interface is intuitive for shoppers of all ages.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" style="background:var(--blue-pale);">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <rect x="4" y="8" width="20" height="14" rx="3" stroke="#2563a8" stroke-width="1.8"/>
+            <path d="M10 8V6a4 4 0 0 1 8 0v2" stroke="#2563a8" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="14" cy="15" r="2" fill="#2563a8"/>
+          </svg>
+        </div>
+        <h3>Accessibility First</h3>
+        <p>Large touch targets, high-contrast display options, and voice-assisted navigation make Smart Cart usable for shoppers with visual or mobility challenges.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── DEMO VIDEO ── -->
+<section id="demo">
+  <div class="section-inner">
+    <div class="section-label">Demo Video</div>
+    <h2 class="section-title">See Smart Cart in action</h2>
+    <p class="section-sub">Watch our prototype demonstration showing the full navigation and list management experience.</p>
+    <div class="video-container" id="videoContainer">
+      <div class="video-placeholder" id="videoPlaceholder">
+        <div class="play-btn" onclick="showVideoUploadNote()">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M10 7l12 7-12 7V7z" fill="white"/></svg>
+        </div>
+        <p style="font-size:0.95rem; font-weight:600;">Demo Video</p>
+        <p style="font-size:0.82rem; opacity:0.7;">Upload your video to embed it here</p>
+      </div>
+    </div>
+    <p class="video-note" id="videoNote">📹 Upload your demo video and we'll embed it directly on this page</p>
+  </div>
+</section>
+
+<!-- ── DOCUMENTS ── -->
+<section id="documents">
+  <div class="section-inner">
+    <div class="section-label">Course Deliverables</div>
+    <h2 class="section-title">Presentations & Reports</h2>
+    <p class="section-sub">All project deliverables for CS321 Human Computer Interaction — Spring 2026.</p>
+
+    <div class="docs-grid">
+
+      <!-- Doc 1: 1st Presentation -->
+      <div class="doc-card">
+        <div class="doc-card-header">
+          <div class="doc-icon" style="background:var(--green-pale);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="3" stroke="#2d9458" stroke-width="1.6"/><path d="M8 12l3 3 5-5" stroke="#2d9458" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div>
+            <h3>1st Presentation</h3>
+            <p>Initial project pitch &amp; problem statement</p>
+          </div>
+          <a class="doc-dl" href="uploads/CS321HCI 2H - Presentation.pdf" download>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v7M4 6l3 3 3-3" stroke="#2563a8" stroke-width="1.4" stroke-linecap="round"/><path d="M2 11h10" stroke="#2563a8" stroke-width="1.4" stroke-linecap="round"/></svg>
+            Download
+          </a>
+        </div>
+        <iframe class="pdf-embed" src="uploads/CS321HCI 2H - Presentation.pdf" title="1st Presentation"></iframe>
+      </div>
+
+      <!-- Doc 2: Part 2 Report -->
+      <div class="doc-card">
+        <div class="doc-card-header">
+          <div class="doc-icon" style="background:var(--blue-pale);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="4" y="2" width="16" height="20" rx="3" stroke="#2563a8" stroke-width="1.6"/><line x1="8" y1="8" x2="16" y2="8" stroke="#2563a8" stroke-width="1.3" stroke-linecap="round"/><line x1="8" y1="12" x2="16" y2="12" stroke="#2563a8" stroke-width="1.3" stroke-linecap="round"/><line x1="8" y1="16" x2="12" y2="16" stroke="#2563a8" stroke-width="1.3" stroke-linecap="round"/></svg>
+          </div>
+          <div>
+            <h3>Part 2 Report</h3>
+            <p>User research &amp; needs analysis</p>
+          </div>
+          <a class="doc-dl" href="uploads/pdfs-1777656226422.pdf" download="Part2_Report.pdf">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v7M4 6l3 3 3-3" stroke="#2563a8" stroke-width="1.4" stroke-linecap="round"/><path d="M2 11h10" stroke="#2563a8" stroke-width="1.4" stroke-linecap="round"/></svg>
+            Download
+          </a>
+        </div>
+        <iframe class="pdf-embed" src="uploads/pdfs-1777656226422.pdf" title="Part 2 Report"></iframe>
+      </div>
+
+      <!-- Doc 3: 2nd Presentation -->
+      <div class="doc-card">
+        <div class="doc-card-header">
+          <div class="doc-icon" style="background:var(--green-pale);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="3" stroke="#2d9458" stroke-width="1.6"/><path d="M8 12l3 3 5-5" stroke="#2d9458" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div>
+            <h3>2nd Presentation</h3>
+            <p>Prototype &amp; usability testing results</p>
+          </div>
+          <a class="doc-dl" href="uploads/CS321 HCI Presentation 2.pdf" download>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v7M4 6l3 3 3-3" stroke="#2563a8" stroke-width="1.4" stroke-linecap="round"/><path d="M2 11h10" stroke="#2563a8" stroke-width="1.4" stroke-linecap="round"/></svg>
+            Download
+          </a>
+        </div>
+        <iframe class="pdf-embed" src="uploads/CS321 HCI Presentation 2.pdf" title="2nd Presentation"></iframe>
+      </div>
+
+      <!-- Doc 4: Part 3 Report -->
+      <div class="doc-card">
+        <div class="doc-card-header">
+          <div class="doc-icon" style="background:var(--blue-pale);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="4" y="2" width="16" height="20" rx="3" stroke="#2563a8" stroke-width="1.6"/><line x1="8" y1="8" x2="16" y2="8" stroke="#2563a8" stroke-width="1.3" stroke-linecap="round"/><line x1="8" y1="12" x2="16" y2="12" stroke="#2563a8" stroke-width="1.3" stroke-linecap="round"/><line x1="8" y1="16" x2="12" y2="16" stroke="#2563a8" stroke-width="1.3" stroke-linecap="round"/></svg>
+          </div>
+          <div>
+            <h3>Part 3 Report</h3>
+            <p>Final evaluation &amp; design reflection</p>
+          </div>
+          <a class="doc-dl" href="uploads/part3report_compressed (1).pdf" download="Part3_Report.pdf">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v7M4 6l3 3 3-3" stroke="#2563a8" stroke-width="1.4" stroke-linecap="round"/><path d="M2 11h10" stroke="#2563a8" stroke-width="1.4" stroke-linecap="round"/></svg>
+            Download
+          </a>
+        </div>
+        <iframe class="pdf-embed" src="uploads/part3report_compressed (1).pdf" title="Part 3 Report"></iframe>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <p><strong>Smart Cart</strong> &nbsp;·&nbsp; CS 321 Human Computer Interaction &nbsp;·&nbsp; Spring 2026</p>
+  <p style="margin-top:6px;">Instructor: Eren Gultepe &nbsp;·&nbsp; Anthony Ellison · Bryan Simpson · Cole Gruenke · Yankun Lin</p>
+</footer>
+
+<script>
+  function showVideoUploadNote() {
+    alert('Upload your demo video file and we\'ll embed it directly on this page!');
+  }
+
+  // Smooth nav highlight on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 100) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.style.background = a.getAttribute('href') === '#' + current ? 'var(--green-pale)' : '';
+      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--green-dark)' : '';
+    });
+  });
+</script>
+
+</body>
+</html>
